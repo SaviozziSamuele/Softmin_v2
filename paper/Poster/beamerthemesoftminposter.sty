@@ -1,0 +1,112 @@
+% Poster theme for the OPT 2026 poster (61 x 85 cm portrait).
+% Colours follow the Department of Mathematics slide theme (paper/Slides/dmpisacolor.sty).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemesoftminposter}[2026/11/30 Softmin OPT 2026 poster theme]
+
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage[most]{tcolorbox}
+
+% ---------------------------------------------------------------- colours
+\definecolor{maincolor}{RGB}{0,53,118}        % UniPi blue (dmpisacolor.sty)
+\definecolor{accentyellow}{RGB}{200,155,20}   % sintefyellow
+\definecolor{accentred}{RGB}{190,60,55}       % sintefred
+\definecolor{softminblue}{HTML}{0072B2}       % Softmin's colour in every figure
+\colorlet{textdark}{black!88}
+
+\setbeamercolor{normal text}{fg=textdark,bg=white}
+\setbeamercolor{structure}{fg=maincolor}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{background canvas}{\color{white}\rule{\paperwidth}{\paperheight}}
+\setbeamersize{text margin left=1.3cm,text margin right=1.3cm}
+
+\setbeamertemplate{itemize item}{\raisebox{0.2em}{\color{maincolor}\rule{0.4em}{0.4em}}}
+\setbeamertemplate{itemize subitem}{\color{maincolor}\textendash}
+\setlength{\leftmargini}{1.1em}
+
+% ---------------------------------------------------------------- layout lengths
+\newlength{\posterbodywidth}\setlength{\posterbodywidth}{58.4cm}   % 61 cm - 2 x 1.3 cm
+\newlength{\posterheaderheight}\setlength{\posterheaderheight}{10.2cm}
+\newlength{\posterfooterheight}\setlength{\posterfooterheight}{1.5cm}
+
+% ---------------------------------------------------------------- header
+% \postertitle, \posterauthors, \posteraffiliations, \postervenue and \posterlogo are set in the
+% document. The title is set from \postertitle rather than \inserttitle.
+\setbeamertemplate{headline}{%
+  \leavevmode
+  \begin{tikzpicture}[inner sep=0pt]
+    \useasboundingbox (0,0) rectangle (\paperwidth,\posterheaderheight);
+    \fill[maincolor] (0,0) rectangle (\paperwidth,\posterheaderheight);
+    \node[anchor=north west,text width=44cm,align=left,text=white]
+      at (1.3cm,\posterheaderheight-1.0cm)
+      % TikZ's align=left sets \spaceskip=.3333em at the node's starting font size, which makes word
+      % spaces vanish in larger type; \spaceskip=0pt restores the font's own interword space.
+      % Header sizes are absolute, independent of the beamerposter text scale.
+      {{\fontsize{58}{66}\selectfont\bfseries\spaceskip=0pt\postertitle\par}
+       \vspace{0.75cm}
+       {\fontsize{33}{39}\selectfont\spaceskip=0pt\posterauthors\par}
+       \vspace{0.35cm}
+       {\fontsize{20}{24}\selectfont\spaceskip=0pt\color{white!82!maincolor}\posteraffiliations\par}};
+    \node[anchor=north east] (logo) at (\paperwidth-1.3cm,\posterheaderheight-1.3cm) {\posterlogo};
+    \node[anchor=north east,text=white,align=right,font=\fontsize{23}{28}\selectfont,
+          execute at begin node={\setlength{\baselineskip}{1.25em}\spaceskip=0pt}]
+      at ([yshift=-0.8cm]logo.south east) {\postervenue};
+  \end{tikzpicture}%
+}
+
+% ---------------------------------------------------------------- footer
+% The footline carries the take-home strip (\postertakehome) and the small print (\posterrefs),
+% so both sit at the bottom of the page whatever the height of the columns above them.
+\setbeamertemplate{footline}{%
+  \vbox{%
+  \hbox to\paperwidth{\hskip1.3cm\begin{minipage}{\posterbodywidth}%
+    \postertakehome\par\vspace{0.25cm}%
+    {\footnotesize\color{black!65}\raggedright\spaceskip=0pt\posterrefs\par}%
+  \end{minipage}\hss}%
+  \vskip0.45cm
+  \hbox{\begin{tikzpicture}[inner sep=0pt]
+    \useasboundingbox (0,0) rectangle (\paperwidth,\posterfooterheight);
+    \fill[maincolor] (0,0) rectangle (\paperwidth,\posterfooterheight);
+    \node[anchor=west,text=white,font=\fontsize{20}{24}\selectfont] at (1.3cm,0.5\posterfooterheight) {\posterfooterleft};
+    \node[anchor=east,text=white,font=\fontsize{20}{24}\selectfont] at (\paperwidth-1.3cm,0.5\posterfooterheight) {\posterfooterright};
+  \end{tikzpicture}}%
+  }%
+}
+
+% ---------------------------------------------------------------- blocks
+\tcbset{
+  posterblock/.style={
+    enhanced, colback=white, colframe=maincolor, boxrule=1.5pt, arc=7pt,
+    left=0.55cm, right=0.55cm, top=0.4cm, bottom=0.45cm,
+    colbacktitle=maincolor, coltitle=white, fonttitle=\bfseries\Large,
+    toptitle=0.25cm, bottomtitle=0.25cm, lefttitle=0.55cm,
+    before skip=0pt, after skip=0.8cm, parbox=false, halign=left,
+  },
+  % Badge for results obtained after the OPT paper (explained in the small print).
+  newsincepaper/.style={
+    overlay={\node[anchor=east,fill=accentyellow,text=white,font=\normalsize\bfseries,
+                   rounded corners=5pt,inner xsep=0.3cm,inner ysep=0.15cm]
+                   at ([xshift=-0.45cm]title.east) {New};},
+  },
+}
+\newtcolorbox{pblock}[2][]{posterblock, title={#2}, #1}
+
+% Two half-width blocks side by side, equal heights.
+\newenvironment{blockrow}[1][]{%
+  \begin{tcbraster}[raster columns=2, raster column skip=0.8cm, raster equal height=rows,
+                    raster before skip=0pt, raster after skip=0.8cm, #1]}{\end{tcbraster}}
+
+% Tinted box for the main theorem.
+\newtcolorbox{keybox}{enhanced, colback=maincolor!7, colframe=maincolor!7, boxrule=0pt, arc=5pt,
+  left=0.4cm, right=0.4cm, top=0.25cm, bottom=0.3cm, before skip=0.3cm, after skip=0.3cm,
+  parbox=false}
+
+% Yellow-ruled box stating what a result does and does not claim.
+\newtcolorbox{scopebox}{enhanced, colback=accentyellow!10, colframe=accentyellow, boxrule=0pt,
+  leftrule=5pt, arc=0pt, left=0.4cm, right=0.4cm, top=0.2cm, bottom=0.25cm,
+  before skip=0.3cm, after skip=0pt, parbox=false}
+
+% Small caption line under a figure.
+\newcommand{\figcaption}[1]{\par\vspace{0.1cm}{\small\color{black!70}#1\par}\vspace{0.2cm}}
+
+\endinput

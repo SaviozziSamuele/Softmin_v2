@@ -1,0 +1,251 @@
+% OPT 2026 poster, 61 x 85 cm portrait. Shared body for the three variants; set \posterVariant
+% before \input-ing this file (see poster_paper.tex, poster_redrawn.tex, poster_full.tex):
+%   1 = accepted OPT paper's results only, redrawn at poster size
+%   2 = paper + redrawn views of the same runs + ensemble-size sweep (new since the paper)
+%   3 = full: reliability + cost, ensemble-size sweep and transformer (new parts tagged)
+% Figures come from make_poster_figures.py (figures/).
+%
+% Minimal wording: formulas, figures and one line per block; the presenter supplies the rest.
+% Wording rules (corrections accepted after later reviews) still apply in short form: the barrier
+% cap is about the small-noise exponent (sigma -> 0, fixed h), prefactors not controlled, one path
+% in d = 1; no exit-time claim; the O(1/beta) order is not claimed unique to Softmin; SA results
+% are "with calibrated cooling". No tables.
+\documentclass[final]{beamer}
+\providecommand{\posterScale}{1.0}
+\usepackage[orientation=portrait,size=custom,width=61,height=85,scale=\posterScale]{beamerposter}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,mathtools}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage{newtxsf}
+\usefonttheme{professionalfonts}
+\usepackage{graphicx}
+\usetheme{softminposter}
+\graphicspath{{figures/}{../Slides/assets/}}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\xx}{\mathbf{x}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Global Optimization via Softmin Energy Minimization}
+\newcommand{\postertitle}{Global Optimization via Softmin\\Energy Minimization}
+\newcommand{\posterauthors}{Samuele Saviozzi$^{1}$\qquad Andrea Agazzi$^{2}$\qquad
+  Vittorio Carlei$^{3}$\qquad Marco Romito$^{1}$}
+\newcommand{\posteraffiliations}{$^{1}$Department of Mathematics, University of Pisa\qquad
+  $^{2}$University of Bern\qquad $^{3}$University G.\ d'Annunzio, Chieti}
+\newcommand{\postervenue}{\textbf{OPT 2026}\\[0.35em]NeurIPS Workshop on\\[0.1em]Optimization for Machine Learning}
+\newcommand{\posterlogo}{\includegraphics[width=10.5cm]{matematica_unipi_dx_bianco}}
+\newcommand{\posterfooterleft}{samuele.saviozzi@phd.unipi.it}
+\newcommand{\posterfooterright}{Saviozzi, Agazzi, Carlei, Romito\quad\textbullet\quad OPT 2026}
+
+% ---------------------------------------------------------------------------------------------
+% Variant-specific content, defined here as macros. It must NOT be switched with \if...\fi inside
+% the frame: beamer collects the frame body in chunks between \end{...} tokens and skips a
+% conditional branch containing each chunk, so any \if/\fi pair split across an \end breaks it.
+% ---------------------------------------------------------------------------------------------
+% Half-width figures: variants 1-2 have room for taller versions (suffix _tall).
+\ifnum\posterVariant=3 \def\halfsuffix{}\else\def\halfsuffix{_tall}\fi
+
+\newcommand{\LJhalf}{%
+\begin{pblock}{Lennard-Jones}
+\includegraphics[width=\linewidth]{lj_gap_half\halfsuffix}
+\par\vspace{0.2cm}
+13--75 atoms: Softmin's gap stays flat, the others' grow.
+\end{pblock}}
+
+\newcommand{\Sweephalf}{%
+\begin{pblock}[newsincepaper]{Ensemble size}
+\includegraphics[width=\linewidth]{sweep_reliability\halfsuffix}
+\par\vspace{0.2cm}
+Softmin: 100\% from $n=5$. SA: no better than restarts.
+\end{pblock}}
+
+\newcommand{\LimitSA}{\item SA is faster where it succeeds.}
+\newcommand{\LimitAblation}{\item Ablation: at $\beta=10$ the gain likely comes from the Gibbs
+  weights, not the sign switch.}
+
+\ifcase\posterVariant\or
+% ----------------------------------------------------------------------- 1: accepted paper only
+\newcommand{\WellsFigure}{%
+  \includegraphics[width=\linewidth]{wells_entry}
+  \figcaption{Mean entry time over successful runs; omitted below 50\% success.}}
+\newcommand{\WellsExtraItem}{}
+\newcommand{\RightLower}{%
+\begin{blockrow}
+\LJhalf
+\begin{pblock}{Ackley}
+\includegraphics[width=\linewidth]{ackley_half_tall}
+\par\vspace{0.2cm}
+Many shallow minima: PSO is much faster.
+\end{pblock}
+\end{blockrow}
+\begin{pblock}[after skip=0pt]{Limits}
+\begin{itemize}
+  \LimitSA
+  \LimitAblation
+\end{itemize}
+\end{pblock}}
+\or
+% ----------------------------------------------------------------------- 2: + redrawn + sweep
+\newcommand{\WellsFigure}{%
+  \includegraphics[width=\linewidth]{wells_reliability_entry}
+  \figcaption{Bottom: mean entry time over successful runs; omitted below 50\% success.}}
+\newcommand{\WellsExtraItem}{}
+\newcommand{\RightLower}{%
+\begin{blockrow}
+\LJhalf
+\Sweephalf
+\end{blockrow}
+\begin{pblock}[after skip=0pt]{Limits}
+\begin{itemize}
+  \LimitSA
+  \item Ackley (many shallow minima): PSO is much faster.
+  \LimitAblation
+\end{itemize}
+\end{pblock}}
+\or
+% ----------------------------------------------------------------------- 3: full content
+\newcommand{\WellsFigure}{%
+  \includegraphics[width=\linewidth]{wells_reliability_cost}
+  \figcaption{Bottom: all evaluations divided by successes (failed runs charged).}}
+\newcommand{\WellsExtraItem}{%
+  \item Over each sweep: 28--55$\times$ fewer evaluations per success than SA.}
+\newcommand{\RightLower}{%
+\begin{blockrow}
+\LJhalf
+\Sweephalf
+\end{blockrow}
+\begin{blockrow}[raster after skip=0pt]
+\begin{pblock}[newsincepaper]{Transformer}
+\includegraphics[width=\linewidth]{transformer_half}
+\par\vspace{0.2cm}
+Up to $2.5\times10^6$ parameters; all methods succeed.
+\end{pblock}
+\begin{pblock}{Limits}
+\begin{itemize}
+  \LimitSA
+  \item Ackley: PSO is much faster.
+  \item Transformer: Adam is 3--5$\times$ faster.
+  \LimitAblation
+\end{itemize}
+\end{pblock}
+\end{blockrow}}
+\else
+\errmessage{posterVariant must be 1, 2 or 3}
+\fi
+
+% ---------------------------------------------------------------------------------------------
+% Take-home strip and small print: typeset by the theme's footline, at the bottom of the page.
+% ---------------------------------------------------------------------------------------------
+\newcommand{\postertakehome}{%
+\begin{tcolorbox}[enhanced, width=\posterbodywidth, colback=maincolor, colframe=maincolor,
+  coltext=white, arc=7pt, boxrule=0pt, left=0.7cm, right=0.7cm, top=0.45cm, bottom=0.5cm,
+  before skip=0pt, after skip=0pt, fontupper=\large]
+\begin{minipage}[t]{0.315\linewidth}\raggedright
+  \textbf{Mechanism:} leaders descend, laggards climb.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}\raggedright
+  \textbf{Theory:} barrier capped at $O(1/\beta)$ for any height ($\sigma\to0$).
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\linewidth}\raggedright
+  \textbf{Practice:} reliable as barriers grow, not the fastest.
+\end{minipage}
+\end{tcolorbox}}
+
+\newcommand{\posterrefs}{%
+\ifnum\posterVariant>1 \textbf{New}: results obtained after the OPT paper.\quad\fi
+Freidlin \& Wentzell, \emph{Random Perturbations of Dynamical Systems}, Springer 2012
+\textbullet\ Kirkpatrick, Gelatt \& Vecchi, \emph{Science} 1983
+\textbullet\ Welling \& Teh, ICML 2011
+\textbullet\ Carrillo, Choi, Totzeck \& Tse, \emph{M3AS} 2018
+\textbullet\ Kennedy \& Eberhart, ICNN 1995
+\textbullet\ Wales \& Doye, \emph{J.\ Phys.\ Chem.\ A} 1997}
+
+\begin{document}
+\begin{frame}[t]
+\vspace{0.6cm}
+\begin{columns}[t,totalwidth=\posterbodywidth]
+
+% =====================================================================================
+% LEFT COLUMN: method and theory (identical in all variants)
+% =====================================================================================
+\begin{column}{0.485\posterbodywidth}
+
+\begin{pblock}{Softmin energy}
+\[
+  J_\beta(\xx)=\sum_{i=1}^n w_i\,f(x_i),\qquad
+  w_i=\frac{e^{-\beta f(x_i)}}{\sum_{j} e^{-\beta f(x_j)}}
+\]
+A smooth minimum over the swarm. Noisy gradient flow:
+\[
+  \dd\xx_t=-n\,\nabla J_{\beta}(\xx_t)\,\dd t+\sqrt{2\sigma}\,\dd B_t
+\]
+\end{pblock}
+
+\begin{pblock}{A sign-changing learning rate}
+\[
+  \dot x_k=-A_k\,\nabla f(x_k)+\text{noise},\qquad
+  A_k=n\,w_k\bigl[1-\beta\bigl(f(x_k)-J_\beta\bigr)\bigr]
+\]
+\includegraphics[width=\linewidth]{sign_switch_cartoon}
+\end{pblock}
+
+\begin{pblock}{Guarantees (no noise)}
+\begin{itemize}
+  \item Stable equilibria: each particle at a local min ($A_k>0$) or max ($A_k<0$); at least
+    one at a min.
+  \item Best value $m(t)$ never increases; under PL,\
+    $m(t)-f_\star\le e^{-2\mu t}\bigl(m(0)-f_\star\bigr)$.
+\end{itemize}
+\end{pblock}
+
+\begin{pblock}[after skip=0pt]{Barrier flattening (small noise)}
+One particle climbs out of the well, the rest stay:
+\[
+  u(r)=\frac{n\,r\,e^{-\beta r}}{n-1+e^{-\beta r}} .
+\]
+\includegraphics[width=\linewidth]{reduced_potential}
+
+\begin{keybox}
+\[
+  V_\beta(z_-\!\to s)\le u_h<\min\{h,r_c\},\qquad
+  \max_r u<\frac{n}{e(n-1)\beta}
+\]
+Freidlin--Wentzell barrier of order $1/\beta$ for \emph{any} height $h$.
+\end{keybox}
+
+\begin{scopebox}
+{\small Exponent as $\sigma\to0$ at fixed $h$; prefactors not controlled; one path, $d=1$.}
+\end{scopebox}
+\end{pblock}
+
+\end{column}
+
+% =====================================================================================
+% RIGHT COLUMN: experiments (varies)
+% =====================================================================================
+\begin{column}{0.485\posterbodywidth}
+
+\begin{pblock}{Escaping barriers of growing height}
+Start in the shallow well, reach the deeper one. $\beta=10$, $\sigma=1$, 100 particles, 100 runs
+per point.
+
+\vspace{0.2cm}
+\includegraphics[width=\linewidth]{legend_baselines}
+
+\vspace{0.1cm}
+\WellsFigure
+\begin{itemize}
+  \item Softmin: \textbf{100\% of runs} at every barrier height.
+  \item SA (calibrated cooling): faster while it works, then fails.
+  \WellsExtraItem
+\end{itemize}
+\end{pblock}
+
+\RightLower
+
+\end{column}
+\end{columns}
+
+\end{frame}
+\end{document}
